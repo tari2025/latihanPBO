@@ -1,0 +1,123 @@
+@startuml
+' Object Diagram - Sistem Order Alat Camping
+
+title Object Diagram - Sistem Order Alat Camping
+
+left to right direction
+
+' ===== GROUP CUSTOMER =====
+package "Customer" {
+  object customer1 {
+    customerId = "CUST001"
+    nama = "Budi Santoso"
+    email = "budi.santoso@email.com"
+    password = "********"
+    alamat = "Jl. Merdeka No. 123, Jakarta"
+    noTelepon = "08123456789"
+  }
+}
+
+' ===== GROUP ADMIN =====
+package "Admin" {
+  object admin1 {
+    adminId = "ADMIN001"
+    nama = "Admin Utama"
+    email = "admin@campingstore.com"
+    password = "********"
+  }
+}
+
+' ===== GROUP PRODUK =====
+package "Produk" {
+  object produk1 {
+    produkId = "PROD001"
+    nama = "Tenda Dome 4 Orang"
+    deskripsi = "Tenda waterproof untuk 4 orang"
+    harga = 850000.00
+    stok = 15
+    kategori = "Tenda"
+  }
+
+  object produk2 {
+    produkId = "PROD002"
+    nama = "Sleeping Bag -5°C"
+    deskripsi = "Sleeping bag tahan dingin hingga -5°C"
+    harga = 350000.00
+    stok = 25
+    kategori = "Sleeping Gear"
+  }
+}
+
+' ===== GROUP TRANSAKSI =====
+package "Transaksi" {
+  object keranjang1 {
+    keranjangId = "KER001"
+    customerId = "CUST001"
+    totalHarga = 1550000.00
+  }
+
+  object pesanan1 {
+    pesananId = "ORD001"
+    customerId = "CUST001"
+    tanggalPesanan = 2024-03-15
+    totalPembayaran = 1550000.00
+    status = "Diproses"
+    alamatPengiriman = "Jl. Merdeka No. 123, Jakarta"
+  }
+}
+
+' ===== GROUP PEMBAYARAN =====
+package "Pembayaran" {
+  object pembayaran1 {
+    pembayaranId = "PAY001"
+    pesananId = "ORD001"
+    metodePembayaran = "Transfer Bank"
+    jumlah = 1550000.00
+    status = "Terverifikasi"
+    tanggalPembayaran = 2024-03-15
+    buktiPembayaran = "bukti_transfer_001.jpg"
+  }
+
+  object paymentGateway1 {
+    gatewayId = "PG001"
+    namaGateway = "Midtrans"
+    metodeTersedia = ["Transfer Bank", "E-Wallet", "Credit Card"]
+  }
+}
+
+' ===== GROUP PENGIRIMAN =====
+package "Pengiriman" {
+  object pengiriman1 {
+    pengirimanId = "SHIP001"
+    pesananId = "ORD001"
+    kurir = "JNE REG"
+    noResi = "JNE0012345678"
+    status = "Dikirim"
+    tanggalKirim = 2024-03-16
+    estimasiSampai = 2024-03-18
+  }
+}
+
+' ===== HUBUNGAN CUSTOMER =====
+customer1 --> keranjang1 : "memiliki"
+customer1 --> pesanan1 : "membuat"
+
+' ===== HUBUNGAN KERANJANG =====
+keranjang1 --> produk1
+keranjang1 --> produk2
+
+' ===== HUBUNGAN PESANAN =====
+pesanan1 --> produk1
+pesanan1 --> produk2
+pesanan1 --> pembayaran1 : "memiliki"
+pesanan1 --> pengiriman1 : "memiliki"
+
+' ===== HUBUNGAN ADMIN =====
+admin1 --> pesanan1 : "mengelola"
+admin1 --> pembayaran1 : "memverifikasi"
+admin1 --> pengiriman1 : "melacak"
+
+' ===== HUBUNGAN PEMBAYARAN =====
+pembayaran1 --> paymentGateway1 : "menggunakan"
+
+@enduml

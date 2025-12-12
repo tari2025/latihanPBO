@@ -1,0 +1,130 @@
+@startuml
+' Class Diagram - Sistem Order Alat Camping
+
+title Class Diagram - Sistem Order Alat Camping
+
+class Customer {
+  - customerId: String
+  - nama: String
+  - email: String
+  - password: String
+  - alamat: String
+  - noTelepon: String
+  + daftarAkun()
+  + login()
+  + lihatKatalog()
+  + pilihProduk()
+  + tambahKeKeranjang()
+  + checkout()
+  + konfirmasiPenerimaan()
+  + logout()
+}
+
+class Admin {
+  - adminId: String
+  - nama: String
+  - email: String
+  - password: String
+  + verifikasiPembayaran()
+  + siapkanPesanan()
+  + updateStatusPesanan()
+  + tolakPesanan()
+}
+
+class Produk {
+  - produkId: String
+  - nama: String
+  - deskripsi: String
+  - harga: Double
+  - stok: Integer
+  - kategori: String
+  + cekStok()
+  + updateStok()
+}
+
+class Keranjang {
+  - keranjangId: String
+  - customerId: String
+  - totalHarga: Double
+  + tambahProduk()
+  + hapusProduk()
+  + updateQuantity()
+  + hitungTotal()
+}
+
+class Pesanan {
+  - pesananId: String
+  - customerId: String
+  - tanggalPesanan: Date
+  - totalPembayaran: Double
+  - status: String
+  - alamatPengiriman: String
+  + generateID()
+  + updateStatus()
+  + hitungTotal()
+}
+
+class Pembayaran {
+  - pembayaranId: String
+  - pesananId: String
+  - metodePembayaran: String
+  - jumlah: Double
+  - status: String
+  - tanggalPembayaran: Date
+  - buktiPembayaran: String
+  + prosesPembayaran()
+  + verifikasiPembayaran()
+  + updateStatus()
+}
+
+class Pengiriman {
+  - pengirimanId: String
+  - pesananId: String
+  - kurir: String
+  - noResi: String
+  - status: String
+  - tanggalKirim: Date
+  - estimasiSampai: Date
+  + updateStatus()
+  + generateResi()
+}
+
+class PaymentGateway {
+  - gatewayId: String
+  - namaGateway: String
+  - metodeTersedia: String[]
+  + terimaInstruksi()
+  + tampilkanMetode()
+  + prosesPembayaran()
+  + kirimKonfirmasi()
+}
+
+' Relationships
+Customer "1" -- "0..*" Keranjang
+Customer "1" -- "0..*" Pesanan
+Keranjang "1" -- "0..*" Produk
+Pesanan "1" -- "1" Pembayaran
+Pesanan "1" -- "1" Pengiriman
+Pesanan "1" -- "1..*" Produk
+Admin "1" -- "0..*" Pesanan
+Pembayaran "1" -- "1" PaymentGateway
+Admin "1" -- "0..*" Pembayaran
+
+' Composition relationships
+Pesanan *-- "1..*" Produk : contains
+
+' Dependency relationships
+Customer ..> Produk : views
+Admin ..> Pengiriman : manages
+
+note top of Pesanan
+  Status values:
+  - Menunggu Pembayaran
+  - Terbayar
+  - Diproses
+  - Dikirim
+  - Selesai
+  - Gagal
+end note
+
+@enduml
